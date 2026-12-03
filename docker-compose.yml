@@ -1,0 +1,37 @@
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongo-repaso
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - red-repaso
+
+  backend:
+    build: ./backend/crud-application
+    container_name: backend-repaso
+    restart: unless-stopped
+    environment:
+      SPRING_DATA_MONGODB_HOST: mongo
+    depends_on:
+      - mongo
+    networks:
+      - red-repaso
+
+  frontend:
+    build: ./frontend/crud-application
+    container_name: frontend-repaso
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - red-repaso
+
+volumes:
+  mongo-data:
+
+networks:
+  red-repaso:
